@@ -256,6 +256,8 @@ class Affect(
     # Expected keys: tool_name, tool_input, tool_output, tool_trigger
     assist_meta = models.JSONField(null=True, blank=True, default=None)
 
+    cid = fields.ArrayField(models.CharField(max_length=1000), default=list)
+
     # A Flaw can have many Affects
     flaw = models.ForeignKey(Flaw, on_delete=models.CASCADE, related_name="affects")
 

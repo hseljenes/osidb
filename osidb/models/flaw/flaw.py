@@ -295,6 +295,8 @@ class Flaw(
 
     local_updated_dt = models.DateTimeField(default=timezone.now)
 
+    vulnerability_id = models.CharField(max_length=255, blank=True, null=True)
+
     class Meta:
         """define meta"""
 
