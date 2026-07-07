@@ -1315,6 +1315,17 @@ class AffectSerializer(
         )
         return serializer.data
 
+    def validate_cid(self, value):
+        if not self.instance and not value:
+            raise serializers.ValidationError(
+                "At least one customer ID is required."
+            )
+        if value and len(value) != len(set(value)):
+            raise serializers.ValidationError(
+                "Customer IDs must be unique within the array."
+            )
+        return value
+
     class Meta:
         """filter fields"""
 

@@ -1,6 +1,8 @@
 import pytest
+from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from osidb.models import Affect, Flaw
+from osidb.serializer import AffectSerializer
 from osidb.tests.factories import AffectFactory, FlawFactory
 
 pytestmark = pytest.mark.unit
@@ -49,3 +51,35 @@ class TestAffectCid:
         )
         affect = Affect.objects.get(uuid=affect.uuid)
         assert affect.cid == ["550e8400-e29b-41d4-a716-446655440000"]
+
+
+class TestAffectCidValidation:
+    @pytest.mark.parametrize(
+        "cid_value",
+        [[], None],
+        ids=["empty_list", "none"],
+    )
+    def test_cid_empty_rejected_on_create(self, cid_value):
+        serializer = AffectSerializer(data={}, instance=None)
+        with pytest.raises(DRFValidationError, match="At least one customer ID"):
+            serializer.validate_cid(cid_value or [])
+
+    def test_cid_empty_allowed_on_update(self):
+        affect = AffectFactory(
+            cid=["some-id"],
+            affectedness=Affect.AffectAffectedness.NEW,
+            resolution=Affect.AffectResolution.NOVALUE,
+        )
+        serializer = AffectSerializer(data={}, instance=affect)
+        result = serializer.validate_cid([])
+        assert result == []
+
+    def test_cid_duplicates_rejected(self):
+        serializer = AffectSerializer(data={}, instance=None)
+        with pytest.raises(DRFValidationError, match="unique within the array"):
+            serializer.validate_cid(["id-1", "id-1"])
+
+    def test_cid_unique_values_accepted(self):
+        serializer = AffectSerializer(data={}, instance=None)
+        result = serializer.validate_cid(["id-1", "id-2"])
+        assert result == ["id-1", "id-2"]
