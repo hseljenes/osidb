@@ -1344,6 +1344,7 @@ class AffectSerializer(
                 "created_by",
                 "updated_by",
                 "assist_meta",
+                "cid",
             ]
             + ACLMixinSerializer.Meta.fields
             + AlertMixinSerializer.Meta.fields
@@ -2365,6 +2366,7 @@ class FlawSerializer(
                 "references",
                 "cvss_scores",
                 "labels",
+                "vulnerability_id",
             ]
             + ACLMixinSerializer.Meta.fields
             + TrackingMixinSerializer.Meta.fields
